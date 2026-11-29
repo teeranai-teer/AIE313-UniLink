@@ -8,13 +8,13 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar staff-topbar">
     <a class="brand" href="staff.html" aria-label="UniLink Staff">
       <img src="assets/UniLink_lockup_dark.svg" alt="UniLink" height="34">
     
     </a>
     <span class="badge" id="role-badge"></span>
-    <nav class="top-nav"><a class="tab" href="index.html"><i data-icon="home"></i><span>กลับไป UniLink</span></a></nav>
+    <a class="tab staff-return" href="index.html"><i data-icon="home"></i><span>กลับ UniLink</span></a>
     <div class="who">
       <button class="icon-btn" type="button" data-theme-toggle><i class="i-moon" data-icon="moon"></i><i class="i-sun" data-icon="sun"></i></button>
       <span class="me-name" id="whoami"></span>
@@ -24,7 +24,6 @@
   <div class="staff-shell">
     <aside class="staff-nav" id="staff-nav"></aside>
     <main class="staff-main">
-      <p class="pending-note"><span class="badge">PENDING</span> ขอบเขตข้อมูลของ Admin/Moderator ยังไม่ได้กำหนด หน้านี้แสดงเฉพาะข้อมูลที่ RLS ปัจจุบันอนุญาต และไม่แสดงอีเมลหรือเนื้อหาข้อความ</p>
       <div id="staff-view"></div>
     </main>
   </div>

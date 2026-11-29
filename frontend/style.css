@@ -224,6 +224,7 @@ img.avatar{display:block}
 .post-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s3);margin-bottom:var(--s3)}
 .post-identity{display:flex;align-items:center;gap:var(--s3);min-width:0}
 .post-identity>span:last-child{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.post-profile-link:hover .author,.post-profile-link:focus-visible .author{color:var(--primary);text-decoration:underline}
 .author{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .when{color:var(--muted);font-size:var(--fs-xs)}
 .post-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:var(--s2) 0 var(--s3);line-height:1.75}
@@ -246,6 +247,10 @@ img.avatar{display:block}
 .comment b{display:block;font-size:var(--fs-sm)}
 .comment small{color:var(--muted);font-size:var(--fs-xs)}
 .comment .icon-btn{width:34px;height:34px;min-height:34px;color:var(--muted)}
+.comment-reply{margin-inline-start:calc(var(--reply-depth) * clamp(9px,3vw,24px));padding-inline-start:8px;border-inline-start:2px solid var(--line-strong)}
+.comment-meta,.comment-reply-target{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.comment-meta button,.comment-parent{font-size:var(--fs-xs);color:var(--primary)}
+.comment-reply-target{justify-content:space-between;padding:var(--s1) var(--s3);border-radius:var(--r-sm);background:var(--selected);font-size:var(--fs-sm);overflow-wrap:anywhere}
 .comment-form{display:flex;gap:var(--s2);margin-top:var(--s2)}
 .comment-form input{margin:0;border-radius:var(--r-full)}
 .comment-form button{border-radius:var(--r-full);flex:0 0 auto}
@@ -263,9 +268,14 @@ img.avatar{display:block}
 .profile-card{padding:0 0 var(--s5);overflow:hidden}
 .profile-banner{height:150px;background:var(--deep);position:relative;overflow:hidden}
 .profile-banner svg{position:absolute;inset:0;width:100%;height:100%}
-.profile-id{display:flex;align-items:flex-end;gap:var(--s4);padding:0 var(--s6);margin-top:-44px;flex-wrap:wrap}
+.profile-id{display:flex;align-items:center;gap:var(--s4);padding:0 var(--s6);margin-top:var(--s4);flex-wrap:wrap}
 .profile-id>div{flex:1;min-width:140px;padding-bottom:var(--s1)}
 .profile-id h2{margin:0}.profile-id p{margin:0}
+.member-back{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;margin-bottom:var(--s2);color:var(--primary);font-weight:600}
+.member-back:hover{text-decoration:underline}
+.member-banner{background:radial-gradient(ellipse at 90% 100%,var(--accent) 0,transparent 65%),linear-gradient(115deg,var(--deep),var(--primary))}
+#page-member .profile-id h1{margin:0;overflow-wrap:anywhere}
+#page-member .profile-id p{overflow-wrap:anywhere}
 .profile-card>p,.stat-row,.profile-tabs{margin-left:var(--s6);margin-right:var(--s6)}
 .profile-card>p{margin-top:var(--s4)}
 .stat-row{display:flex;gap:var(--s6);color:var(--muted);font-size:var(--fs-sm);margin-top:var(--s2);margin-bottom:var(--s4)}
@@ -321,7 +331,8 @@ tbody tr:hover td{background:color-mix(in srgb,var(--selected) 35%,transparent)}
 .staff-nav{position:sticky;top:calc(var(--header-h) + var(--s5))}
 .staff-main{min-width:0}
 .staff-main .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.pending-note{display:flex;gap:var(--s2);align-items:flex-start;font-size:var(--fs-xs);color:var(--muted);margin-bottom:var(--s4)}
+.staff-topbar .who{margin-inline-start:auto}
+.reported-content{min-width:180px;max-width:440px;overflow-wrap:anywhere;white-space:pre-wrap}
 
 /* กราฟ Analytics */
 .app-shell:has(#page-dashboard:not([hidden])){grid-template-columns:220px minmax(0,1fr);max-width:1240px}
@@ -549,9 +560,9 @@ body{
   scrollbar-width:thin;
 }
 .app-shell:has(#page-feed:not([hidden])) .feed-rail{display:block}
-.app-shell:has(#page-myprofile:not([hidden])){display:block;max-width:800px}
-.app-shell:has(#page-myprofile:not([hidden]))>aside{display:none}
-.app-shell:has(#page-myprofile:not([hidden]))>main{max-width:none}
+.app-shell:has(:is(#page-myprofile,#page-member):not([hidden])){display:block;max-width:800px}
+.app-shell:has(:is(#page-myprofile,#page-member):not([hidden]))>aside{display:none}
+.app-shell:has(:is(#page-myprofile,#page-member):not([hidden]))>main{max-width:none}
 .feed-heading h1{margin:0;font-size:clamp(1.5rem,3vw,2.125rem)}
 .feed-heading{gap:var(--s3)}
 .feed-heading button{white-space:nowrap}
@@ -646,6 +657,8 @@ body{
 }
 @media(max-width:800px){.msg-shell{margin:0;border-width:0;border-radius:0;height:calc(100dvh - var(--header-h) - var(--msg-nav-h))}}
 @media(max-width:560px){
+  .staff-topbar .staff-return{padding-inline:var(--s1);font-size:var(--fs-xs)}
+  .staff-topbar .staff-return i{display:none}
   .feed-chat{right:8px;width:min(390px,calc(100% - 16px));height:min(440px,54dvh)}
   .msg-nav{gap:2px;padding-inline:4px}
   .msg-nav .tab{gap:4px;padding-inline:8px;font-size:var(--fs-xs)}

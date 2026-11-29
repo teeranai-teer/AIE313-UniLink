@@ -14,6 +14,7 @@ backend/
     02_seed.sql                 ข้อมูลจำลอง
     03_views.sql                15 views + policy ของ moderator
     04_chat_reader.sql          role chat_reader + ฟังก์ชัน chat_run_query (Chat LLM)
+    05_replies_and_moderation.sql  ตอบกลับคอมเมนต์และเครื่องมือจัดการของผู้ดูแล
     analysis_queries.sql        SQL วิเคราะห์ Q1-Q16 (รันทีละคำสั่ง)
   supabase/functions/chat/      Edge Function ของ Chat (Text-to-SQL ผ่าน Groq)
   tests/                        ชุดทดสอบตัวตรวจ SQL 18 กรณี (ดู README.txt ในโฟลเดอร์)
@@ -22,8 +23,10 @@ docs/                           เอกสาร Normalization, Relational Sch
 ```
 
 ## ลำดับรัน SQL (โปรเจกต์ Supabase ใหม่)
-`01_schema.sql` → `02_seed.sql` → `03_views.sql` → `04_chat_reader.sql`
+`01_schema.sql` → `02_seed.sql` → `03_views.sql` → `04_chat_reader.sql` → `05_replies_and_moderation.sql`
 (ใน Supabase > SQL Editor) ถ้าโปรเจกต์มีข้อมูลอยู่แล้ว **ห้ามรัน 01 และ 02 ซ้ำ**
+
+สำหรับโปรเจกต์ที่รัน 01–04 แล้ว ให้รัน `05_replies_and_moderation.sql` หนึ่งครั้งก่อนอัปเดตหน้าเว็บ สคริปต์เพิ่มฟิลด์คำตอบและสิทธิ์ผู้ดูแลโดยเก็บข้อมูลเดิม
 
 ## ความลับ (ห้ามใส่ใน Repo)
 - Edge Function อ่าน Groq API Key จาก Secret ชื่อ **`UniLink_chat_key`** (Supabase > Edge Functions > Secrets)
@@ -33,8 +36,10 @@ docs/                           เอกสาร Normalization, Relational Sch
 - ห้ามใส่รหัสผ่านบัญชีทดสอบใน Repo
 
 ## Role ของผู้ใช้
-ตั้งได้เฉพาะผ่าน SQL Editor ของเจ้าของโปรเจกต์ (ผู้ใช้แก้ role ตัวเองผ่าน API ไม่ได้)
-แท็บ Chat เห็นเฉพาะ admin / moderator และ Edge Function ตรวจ role ซ้ำฝั่งเซิร์ฟเวอร์ทุกคำขอ
+- เจ้าของโปรเจกต์กำหนดบัญชี Admin ผ่าน SQL Editor
+- Admin แต่งตั้งหรือถอดบทบาท Moderator ในหน้า Staff Dashboard ได้ และดู Audit log ได้
+- Moderator และ Admin ตรวจรายงาน เปลี่ยนสถานะ และซ่อนหรือคืนโพสต์ที่ถูกรายงานได้
+- ฐานข้อมูลตรวจบทบาทผู้เรียกและบันทึกการจัดการทุกครั้งที่สำเร็จ ส่วนแท็บ Chat ตรวจบทบาทที่ Edge Function
 
 ## รันเว็บในเครื่อง
 เปิดโฟลเดอร์ `frontend/` ด้วย static server ใด ๆ เช่น `python3 -m http.server 8000` แล้วเปิด http://localhost:8000
