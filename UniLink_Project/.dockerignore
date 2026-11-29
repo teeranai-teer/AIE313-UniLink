@@ -1,0 +1,7 @@
+.git
+.github
+backend
+docs
+*.md
+Dockerfile
+.dockerignore

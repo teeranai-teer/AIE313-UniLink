@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UniMessage</title>
+  <link rel="icon" type="image/svg+xml" href="assets/UniMessage_appicon_fullbleed.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="unimessage">
+  <header class="topbar">
+    <a class="brand" href="unimessage.html" aria-label="UniMessage">
+      <img src="assets/UniMessage_lockup_dark.svg" alt="UniMessage" height="34">
+    
+    </a>
+    <a class="tab msg-return" href="index.html"><i data-icon="home"></i><span>กลับ UniLink</span></a>
+    <div class="who">
+      <button class="icon-btn" type="button" data-theme-toggle><i class="i-moon" data-icon="moon"></i><i class="i-sun" data-icon="sun"></i></button>
+      <span class="me-name" id="whoami"></span>
+    </div>
+  </header>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+
+  <nav class="msg-nav" aria-label="เมนู UniMessage">
+    <button class="tab active" type="button" data-msg-page="messages" aria-current="page" aria-controls="msg-shell"><i data-icon="message"></i>ข้อความ</button>
+    <button class="tab" type="button" data-msg-page="people" aria-controls="msg-people"><i data-icon="users"></i>ผู้คน</button>
+    <button class="tab" type="button" data-msg-page="alerts" aria-controls="msg-alerts"><i data-icon="bell"></i>แจ้งเตือน<span class="unread" id="msg-unread" hidden></span></button>
+    <button class="tab" type="button" data-msg-page="menu" aria-controls="msg-menu"><i data-icon="menu"></i>เมนู</button>
+  </nav>
+  <div class="msg-shell" id="msg-shell">
+    <aside class="msg-list">
+      <div class="msg-list-head"><h2>ข้อความ</h2><button id="btn-new" class="small primary" type="button"><i data-icon="plus" data-size="16"></i>แชทใหม่</button></div>
+      <form id="newchat" class="newchat" hidden>
+        <label>ชื่อกลุ่ม (เว้นว่าง = แชทส่วนตัว เลือกเพื่อนได้ 1 คน)<input id="nc-name" maxlength="100" placeholder="ชื่อกลุ่ม"></label>
+        <div id="nc-friends"></div>
+        <div class="row end"><button type="button" class="small" id="nc-cancel">ยกเลิก</button><button class="small primary" type="submit">สร้างแชท</button></div>
+      </form>
+      <div class="msg-convs" id="convs"></div>
+    </aside>
+    <section class="msg-thread">
+      <div class="thread-head" id="thread-head" hidden>
+        <button class="back small icon-btn" id="btn-back" type="button" aria-label="กลับไปรายการแชท"><i data-icon="arrowleft"></i></button>
+        <span class="avatar" id="th-avatar" aria-hidden="true">U</span><strong id="th-title"></strong>
+        <button class="icon-btn thread-settings" id="btn-thread-settings" type="button" aria-label="ตั้งค่าแชท" aria-expanded="false" aria-controls="thread-settings"><i data-icon="settings"></i></button>
+      </div>
+      <div class="thread-body" id="thread-body"><div class="thread-empty"><i data-icon="message" data-size="34"></i><h2>เลือกการสนทนา</h2><p>เลือกแชทจากรายการ หรือเริ่มแชทใหม่กับเพื่อน</p></div></div>
+      <form class="thread-form" id="thread-form" hidden>
+        <label class="sr-only" for="msg-input">ข้อความ</label>
+        <textarea id="msg-input" rows="1" placeholder="พิมพ์ข้อความ" required></textarea>
+        <button class="primary" type="submit" aria-label="ส่งข้อความ"><i data-icon="send" data-size="18"></i>ส่ง</button>
+      </form>
+      <aside class="chat-drawer" id="thread-settings" aria-labelledby="thread-settings-title" hidden>
+        <div class="thread-head"><h2 id="thread-settings-title">ตั้งค่าแชท</h2>
+          <button class="icon-btn" id="close-thread-settings" type="button" aria-label="ปิดแผงตั้งค่า"><i data-icon="x"></i></button>
+        </div>
+        <div class="drawer-content">
+          <section aria-labelledby="shared-photos-title">
+            <h3 id="shared-photos-title">ประวัติรูปที่ส่ง</h3>
+            <p id="shared-photos-status" class="muted" role="status"></p>
+            <ul id="shared-photos" class="shared-photos" tabindex="0" aria-label="เลื่อนดูรูปที่ส่ง" hidden></ul>
+            <button id="shared-photos-more" class="small" type="button" hidden>ดูรูปเพิ่มเติม</button>
+          </section>
+          <form id="thread-options">
+            <label for="thread-nickname">ชื่อเล่นในแชท</label>
+            <input id="thread-nickname" maxlength="32">
+            <label class="check-field"><input id="thread-pin" type="checkbox">ปักหมุดแชท</label>
+            <label class="check-field"><input id="thread-mute" type="checkbox">ปิดเสียงการแจ้งเตือนของแชทนี้</label>
+            <p class="muted">การตั้งค่าส่วนนี้บันทึกในเบราว์เซอร์ที่ใช้งาน</p>
+            <button class="primary" type="submit">บันทึก</button>
+          </form>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <main id="msg-people" class="msg-panel card" hidden aria-labelledby="msg-people-title">
+    <h1 id="msg-people-title">ผู้คน</h1>
+    <label for="msg-people-search">ค้นหาเพื่อน</label>
+    <div class="search-field"><i data-icon="search" data-size="18"></i><input id="msg-people-search" type="search" placeholder="ค้นหาชื่อหรือชื่อผู้ใช้" autocomplete="off"></div>
+    <div id="msg-people-results" class="msg-directory" aria-live="polite"></div>
+    <a class="side-link" href="index.html?page=people">จัดการเพื่อนใน UniLink <span aria-hidden="true">↗</span></a>
+  </main>
+  <main id="msg-alerts" class="msg-panel card" hidden aria-labelledby="msg-alerts-title">
+    <h1 id="msg-alerts-title">แจ้งเตือน</h1>
+    <p class="muted">ข้อความที่ยังไม่ได้อ่าน</p>
+    <div id="msg-alerts-list" class="msg-directory"></div>
+  </main>
+  <main id="msg-menu" class="msg-panel card" hidden aria-labelledby="msg-menu-title">
+    <h1 id="msg-menu-title">เมนู</h1>
+    <a class="side-link" href="index.html?page=myprofile"><i data-icon="user"></i>โปรไฟล์ของฉัน</a>
+    <a class="side-link" href="index.html?page=settings"><i data-icon="settings"></i>ตั้งค่าบัญชี</a>
+    <button class="side-link" type="button" data-theme-toggle><i class="i-moon" data-icon="moon"></i><i class="i-sun" data-icon="sun"></i>สลับธีมสว่าง / มืด</button>
+    <a class="side-link" href="index.html"><i data-icon="home"></i>กลับไป UniLink</a>
+  </main>
+  <script src="config.js"></script>
+  <script src="ui.js"></script>
+  <script src="message-data.js"></script>
+  <script src="unimessage.js"></script>
+</body>
+</html>

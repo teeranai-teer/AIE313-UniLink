@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20382B">
+  <title>UniLink — Connect. Share. Belong.</title>
+  <link rel="icon" type="image/svg+xml" href="assets/UniLink_appicon_fullbleed.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+  <header class="topbar" id="topbar" hidden>
+    <a class="brand" href="#" data-page="feed" aria-label="UniLink — กลับหน้าหลัก">
+      <img src="assets/UniLink_lockup_dark.svg" alt="UniLink" width="116" height="34">
+    </a>
+    <nav class="top-nav" aria-label="เมนูหลัก">
+      <button class="tab" data-page="feed" type="button"><i data-icon="home"></i><span>หน้าหลัก</span></button>
+      <button class="tab" data-page="people" type="button"><i data-icon="users"></i><span>เพื่อน</span></button>
+      <a class="tab" href="unimessage.html"><i data-icon="message"></i><span>UniMessage</span><i class="dot js-chat-dot" hidden></i><span class="sr-only js-chat-dot" hidden>มีข้อความใหม่</span></a>
+      <button class="tab" data-page="notifications" type="button"><i data-icon="bell"></i><span>แจ้งเตือน</span><i class="dot js-notif-dot" hidden></i></button>
+    </nav>
+    <div class="who">
+      <button class="icon-btn" type="button" data-theme-toggle><i class="i-moon" data-icon="moon"></i><i class="i-sun" data-icon="sun"></i></button>
+      <div class="menu-wrap">
+        <button class="me-chip" id="account-btn" type="button" aria-label="เมนูบัญชี"><span class="avatar sm" id="me-avatar">U</span><span class="me-name" id="whoami"></span><i data-icon="chevron" data-size="16"></i></button>
+        <div class="menu-pop" id="account-menu" hidden>
+          <div class="who-line"><strong id="menu-name"></strong><span id="menu-sub"></span></div>
+          <button type="button" data-page="myprofile"><i data-icon="user" data-size="18"></i>โปรไฟล์ของฉัน</button>
+          <button type="button" data-page="settings"><i data-icon="settings" data-size="18"></i>ตั้งค่าบัญชี</button>
+          <button type="button" data-page="dashboard"><i data-icon="chart" data-size="18"></i>Analytics</button>
+          <div data-staff hidden>
+            <a class="side-link" href="staff.html"><i data-icon="shield" data-size="18"></i>Staff Dashboard</a>
+            <button type="button" data-page="chat"><i data-icon="sparkles" data-size="18"></i>AI Assistant</button>
+          </div>
+          <button type="button" class="danger js-logout"><i data-icon="logout" data-size="18"></i>ออกจากระบบ</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+
+  <div class="app-shell">
+    <aside class="left-sidebar" id="left-sidebar" hidden aria-label="เมนูของคุณ">
+      <button class="side-link" data-page="feed" type="button"><i data-icon="home"></i><span>ฟีดมหาวิทยาลัย</span></button>
+      <button class="side-link" data-page="people" type="button"><i data-icon="users"></i><span>เพื่อน</span></button>
+      <button class="side-link" data-page="myprofile" type="button"><i data-icon="user"></i><span>โปรไฟล์ของฉัน</span></button>
+      <a class="side-link" href="unimessage.html"><i data-icon="message"></i><span>UniMessage</span></a>
+      <button class="side-link" data-page="notifications" type="button"><i data-icon="bell"></i><span>การแจ้งเตือน</span></button>
+      <button class="side-link" data-page="dashboard" type="button"><i data-icon="chart"></i><span>Analytics</span></button>
+      <button class="side-link" data-page="settings" type="button"><i data-icon="settings"></i><span>ตั้งค่า</span></button>
+      <div data-staff hidden>
+        <div class="side-divider"></div>
+        <div class="side-heading">สำหรับผู้ดูแล</div>
+        <a class="side-link" href="staff.html"><i data-icon="shield"></i><span>Staff Dashboard</span></a>
+        <button class="side-link" data-page="chat" type="button"><i data-icon="sparkles"></i><span>AI Assistant</span></button>
+      </div>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <!-- เข้าสู่ระบบ / สมัครสมาชิก : แบ่งสองฝั่ง -->
+      <section id="page-auth" class="auth-split" hidden aria-label="เข้าสู่ระบบหรือสมัครสมาชิก">
+        <div class="auth-brand">
+          <img class="logo" src="assets/UniLink_lockup_dark.svg" alt="UniLink" width="150" height="44">
+          <div class="auth-copy">
+            <h2>Connect. Share. Belong.</h2>
+            <p>พื้นที่ส่วนกลางของนักศึกษา สำหรับแบ่งปันเรื่องราว พูดคุย และสร้างมิตรภาพในรั้วมหาวิทยาลัย</p>
+          </div>
+          <svg class="auth-art" viewBox="0 0 640 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="ภาพประกอบอาคารมหาวิทยาลัยท่ามกลางต้นไม้">
+            <path d="M0 230 C120 180 220 215 330 195 C450 172 540 200 640 170 V300 H0Z" fill="#70344D"/>
+            <path d="M0 262 C140 232 260 262 380 244 C500 226 580 248 640 232 V300 H0Z" fill="#89455E"/>
+            <g fill="#DEEDF8" opacity=".92">
+              <path d="M230 150 L330 108 L430 150Z"/>
+              <rect x="240" y="150" width="180" height="12"/>
+              <rect x="252" y="162" width="14" height="62" fill="#9EC3E3"/><rect x="288" y="162" width="14" height="62" fill="#9EC3E3"/>
+              <rect x="358" y="162" width="14" height="62" fill="#9EC3E3"/><rect x="394" y="162" width="14" height="62" fill="#9EC3E3"/>
+              <rect x="232" y="224" width="196" height="14"/>
+              <rect x="318" y="190" width="24" height="34" rx="12" fill="#89455E"/>
+            </g>
+            <circle cx="330" cy="136" r="8" fill="#89455E"/>
+            <g><rect x="108" y="196" width="8" height="40" fill="#83A8CA"/><circle cx="112" cy="182" r="30" fill="#9EC3E3"/><circle cx="96" cy="196" r="20" fill="#B8D7ED"/></g>
+            <g><rect x="520" y="204" width="8" height="34" fill="#83A8CA"/><circle cx="524" cy="192" r="26" fill="#9EC3E3"/><circle cx="540" cy="204" r="17" fill="#B8D7ED"/></g>
+            <g><rect x="40" y="226" width="6" height="26" fill="#83A8CA"/><circle cx="43" cy="216" r="18" fill="#B8D7ED"/></g>
+            <path d="M300 300 C312 270 322 252 330 240 C338 252 348 270 360 300Z" fill="#DEEDF8" opacity=".55"/>
+          </svg>
+        </div>
+        <div class="auth-pane">
+          <div class="auth-card">
+            <img class="auth-mobile-logo logo-on-light" src="assets/UniLink_lockup_light.svg" alt="UniLink" width="136" height="40">
+            <img class="auth-mobile-logo logo-on-dark" src="assets/UniLink_lockup_dark.svg" alt="UniLink" width="136" height="40">
+            <h1 id="auth-title">เข้าสู่ระบบ</h1>
+            <p class="muted" id="auth-description">เชื่อมต่อเพื่อนและแบ่งปันเรื่องราวในมหาวิทยาลัย</p>
+            <div class="seg auth-tabs" role="group" aria-label="เลือกเข้าสู่ระบบหรือสมัครสมาชิก">
+              <button type="button" id="seg-login" class="seg-btn active" aria-pressed="true">เข้าสู่ระบบ</button>
+              <button type="button" id="seg-register" class="seg-btn" aria-pressed="false">สมัครสมาชิก</button>
+            </div>
+            <form id="form-auth" novalidate>
+              <div class="form-error" id="auth-error" role="alert" hidden><i data-icon="x" data-size="18"></i><span id="auth-error-text"></span></div>
+              <div id="register-fields" hidden>
+                <div class="auth-name-row">
+                  <label for="auth-first">ชื่อ <input type="text" id="auth-first" maxlength="50" autocomplete="given-name" placeholder="ชื่อจริง"></label>
+                  <label for="auth-last">นามสกุล <input type="text" id="auth-last" maxlength="50" autocomplete="family-name" placeholder="นามสกุล"></label>
+                </div>
+              </div>
+              <label for="auth-email">อีเมล <input type="email" id="auth-email" required maxlength="255" autocomplete="email" placeholder="name@example.com"></label>
+              <label class="pw-label" for="auth-password">รหัสผ่าน</label>
+              <div class="pw-field">
+                <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" placeholder="กรอกรหัสผ่าน">
+                <button type="button" class="pw-toggle" data-for="auth-password" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><i data-icon="eye" data-size="20"></i></button>
+              </div>
+              <div id="register-confirm" hidden>
+                <label class="pw-label" for="auth-confirm">ยืนยันรหัสผ่าน</label>
+                <div class="pw-field">
+                  <input type="password" id="auth-confirm" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง">
+                  <button type="button" class="pw-toggle" data-for="auth-confirm" aria-label="แสดงรหัสผ่านยืนยัน" aria-pressed="false"><i data-icon="eye" data-size="20"></i></button>
+                </div>
+                <p class="auth-hint">ใช้รหัสผ่านอย่างน้อย 6 ตัวอักษร และต้องตรงกันทั้งสองช่อง</p>
+              </div>
+              <button type="submit" id="auth-submit" class="primary auth-submit">เข้าสู่ระบบ</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- กรอกโปรไฟล์ครั้งแรก -->
+      <section id="page-profile" class="card narrow" hidden>
+        <h2>กรอกข้อมูลโปรไฟล์</h2>
+        <p class="muted">บัญชีนี้ยังไม่มีโปรไฟล์ในระบบ กรอกข้อมูลเพื่อเริ่มใช้งาน</p>
+        <form id="form-profile">
+          <label>ชื่อผู้ใช้ (username) <input id="pf-username" required maxlength="50"></label>
+          <label>ชื่อ <input id="pf-first" required maxlength="50"></label>
+          <label>นามสกุล <input id="pf-last" required maxlength="50"></label>
+          <button type="submit" class="primary" id="pf-submit">บันทึกโปรไฟล์</button>
+        </form>
+      </section>
+
+      <!-- ฟีด : CRUD โพสต์ -->
+      <section id="page-feed" hidden aria-label="ฟีดมหาวิทยาลัย">
+        <div class="page-title feed-heading"><div><small class="muted">มหาวิทยาลัยกรุงเทพ</small><h1>ฟีดนักศึกษา</h1></div>
+          <button class="primary" type="button" data-page="feed" data-focus="post"><i data-icon="edit" data-size="18"></i>สร้างโพสต์</button>
+        </div>
+        <form class="card feed-search" id="top-search" role="search">
+          <label for="feed-search">ค้นหาคนหรือโพสต์</label>
+          <div class="search-field"><i data-icon="search" data-size="18"></i><input id="feed-search" type="search" placeholder="เช่น ชื่อเพื่อน หรือ ห้องสมุด" autocomplete="off"></div>
+          <div id="feed-search-results" hidden>
+            <div class="seg" role="group" aria-label="ประเภทผลการค้นหา">
+              <button class="seg-btn" type="button" id="feed-search-people" aria-pressed="true">คน</button>
+              <button class="seg-btn" type="button" id="feed-search-posts" aria-pressed="false">โพสต์</button>
+            </div>
+            <p id="feed-search-status" class="muted" role="status"></p>
+            <div id="feed-people-matches"></div>
+          </div>
+        </form>
+        <a class="side-link mobile-recent-chats" href="#recent-chats-heading"><i data-icon="message" data-size="18"></i>ไปที่แชทล่าสุด</a>
+        <div class="card welcome">
+          <h1 id="greeting">สวัสดี</h1>
+          <p>วันนี้มีเรื่องราวอะไรในมหาวิทยาลัยบ้าง</p>
+          <span class="tagline"><i data-icon="leaf" data-size="16"></i>Connect. Share. Belong.</span>
+          <svg class="deco" viewBox="0 0 230 140" aria-hidden="true" fill="none" stroke="#9EC3E3" stroke-width="2" stroke-linecap="round"><path d="M10 130C60 120 90 80 110 20c40 30 40 80 10 110-30 8-80 8-110 0Z"/><path d="M110 20C100 60 80 100 30 128"/><path d="M150 132c30-6 52-30 66-78-30 18-44 44-52 70"/></svg>
+        </div>
+        <div id="feed-composer-slot"><form id="form-post" class="card composer">
+          <div class="composer-row"><span class="avatar" id="composer-avatar">U</span>
+            <label class="sr-only" for="post-content">เขียนโพสต์</label>
+            <textarea id="post-content" rows="2" placeholder="วันนี้มีอะไรอยากเล่าให้เพื่อนฟัง?" required></textarea></div>
+          <div class="row between composer-actions">
+            <span class="char-count" id="post-count" aria-live="off">0 ตัวอักษร</span>
+            <button type="submit" class="primary" id="post-submit"><i data-icon="send" data-size="18"></i>โพสต์</button></div>
+        </form></div>
+        <div id="feed-list" aria-live="polite"></div>
+      </section>
+
+      <section id="page-people" hidden aria-label="เพื่อน">
+        <div class="page-title"><h2><i data-icon="users"></i>เพื่อน</h2></div>
+        <div class="card">
+          <h3>ค้นหาเพื่อน</h3>
+          <label class="search-field" for="people-search"><span class="sr-only">ค้นหาผู้ใช้</span><i data-icon="search" data-size="18"></i><input id="people-search" type="search" placeholder="ค้นหาชื่อผู้ใช้หรือชื่อจริง" autocomplete="off"></label>
+          <p class="na">ค้นหาจากผู้ใช้ที่โหลดมา (สูงสุด 100 รายแรก) ไม่ใช่การค้นหาทั้งระบบ</p>
+          <div id="people-list" class="people-list"></div>
+        </div>
+        <h3 class="section-title"><i data-icon="userplus"></i>คำขอเป็นเพื่อน</h3><div id="requests-list"></div>
+        <h3 class="section-title"><i data-icon="users"></i>เพื่อนของฉัน</h3><div id="friends-list"></div>
+      </section>
+
+      <section id="page-myprofile" hidden aria-label="โปรไฟล์ของฉัน">
+        <div class="card profile-card">
+          <div class="profile-banner" aria-hidden="true">
+            <svg viewBox="0 0 700 150" preserveAspectRatio="xMidYMid slice"><path d="M0 110C120 70 230 120 350 90 470 60 580 100 700 70V150H0Z" fill="#70344D"/><path d="M0 130C140 100 260 140 380 118 500 96 600 128 700 108V150H0Z" fill="#89455E"/><g fill="none" stroke="#9EC3E3" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M560 20c30 6 52 28 56 62-34-4-56-26-56-62Z"/><path d="M560 20c14 22 30 44 56 62"/><path d="M90 28c24 4 40 20 44 46-26-3-42-20-44-46Z"/></g></svg>
+          </div>
+          <div class="profile-id"><span class="avatar xl" id="myprofile-avatar">U</span>
+            <div><h2 id="myprofile-name"></h2><p class="muted" id="myprofile-handle"></p></div>
+            <button class="primary small" type="button" data-page="settings"><i data-icon="edit" data-size="16"></i>แก้ไขโปรไฟล์</button></div>
+          <p id="myprofile-bio"></p>
+          <div id="myprofile-stats" class="stat-row"></div>
+          <div class="seg profile-tabs" role="tablist" aria-label="ส่วนของโปรไฟล์">
+            <button class="seg-btn active" type="button" data-ptab="posts" role="tab" aria-selected="true">โพสต์</button>
+            <button class="seg-btn" type="button" data-ptab="about" role="tab" aria-selected="false">เกี่ยวกับ</button>
+            <button class="seg-btn" type="button" data-ptab="photos" role="tab" aria-selected="false">รูปภาพ</button>
+          </div>
+        </div>
+        <div id="ptab-posts" role="tabpanel"><div id="profile-composer-slot"></div><div id="myprofile-posts"></div></div>
+        <div id="ptab-about" class="card" role="tabpanel" hidden><dl id="myprofile-about"></dl></div>
+        <div id="ptab-photos" role="tabpanel" hidden><div id="myprofile-photos" class="photo-grid"></div></div>
+      </section>
+
+      <section id="page-notifications" hidden aria-label="การแจ้งเตือน">
+        <div class="page-title"><h2><i data-icon="bell"></i>การแจ้งเตือน</h2><button id="notifications-refresh" class="small" type="button"><i data-icon="refresh" data-size="16"></i>รีเฟรช</button></div>
+        <div id="notifications-list"></div>
+      </section>
+
+      <section id="page-settings" hidden aria-label="ตั้งค่าบัญชี">
+        <div class="page-title"><h2><i data-icon="settings"></i>ตั้งค่าบัญชี</h2></div>
+        <form id="form-settings" class="card">
+          <h3>ข้อมูลโปรไฟล์</h3>
+          <label>ชื่อ<input id="settings-first" maxlength="50" required></label>
+          <label>นามสกุล<input id="settings-last" maxlength="50" required></label>
+          <label>แนะนำตัว<textarea id="settings-bio" maxlength="1000" rows="4"></textarea></label>
+          <button class="primary" type="submit" id="settings-submit">บันทึกการเปลี่ยนแปลง</button>
+        </form>
+        <div class="card"><h3>ธีม</h3>
+          <div class="theme-choice" role="group" aria-label="เลือกธีม">
+            <button type="button" data-theme-set="light"><i data-icon="sun" data-size="18"></i>สว่าง</button>
+            <button type="button" data-theme-set="dark"><i data-icon="moon" data-size="18"></i>มืด</button>
+          </div>
+        </div>
+        <p class="muted" id="settings-role-note">การเปลี่ยนบทบาทและสิทธิ์ของผู้ใช้ทำได้เฉพาะฝั่งเซิร์ฟเวอร์</p>
+      </section>
+
+      <!-- Analytics : ข้อมูลจาก View -->
+      <section id="page-dashboard" hidden aria-label="Analytics">
+        <div class="page-title"><h2><i data-icon="chart"></i>Analytics</h2><button id="btn-refresh" class="small" type="button"><i data-icon="refresh" data-size="16"></i>รีเฟรชข้อมูล</button></div>
+        <p class="muted" id="dash-note"></p>
+        <div class="kpis" id="dash-kpis"></div>
+        <div class="grid" id="dash-grid"></div>
+      </section>
+
+      <!-- AI Assistant : เฉพาะ admin / moderator (ฝั่งเซิร์ฟเวอร์ตรวจ role อีกชั้น) -->
+      <section id="page-chat" hidden aria-label="AI Assistant">
+        <div class="assistant-head"><span class="notif-ico"><i data-icon="sparkles" data-size="26"></i></span>
+          <div><h2>AI Assistant</h2><p>ถามสถิติระบบเป็นภาษาไทย ระบบแปลงเป็น SQL อ่านเฉพาะ View สถิติ และแสดง SQL กับตารางผลลัพธ์เป็นหลักฐาน</p></div></div>
+        <p class="na">ไม่เห็นเนื้อหาข้อความหรืออีเมลของผู้ใช้ · สิทธิ์ข้อมูลของ Admin/Moderator ยังเป็นค่าเดิมของระบบ (รอกำหนดเป็นทางการ)</p>
+        <div class="chips" id="chat-chips" aria-label="คำถามตัวอย่าง"></div>
+        <div id="chat-log" aria-live="polite">
+          <div class="empty-state" id="chat-empty"><i data-icon="message" data-size="36"></i><strong>ยังไม่มีการสนทนา</strong><span>เลือกคำถามตัวอย่างด้านบน หรือพิมพ์คำถามของคุณ</span></div>
+        </div>
+        <form id="form-chat" class="card">
+          <label class="sr-only" for="chat-input">คำถาม</label>
+          <textarea id="chat-input" rows="2" maxlength="500" placeholder="เช่น ผู้ใช้คนไหนโพสต์มากที่สุด 5 อันดับแรก" required></textarea>
+          <div class="row end"><button type="submit" id="chat-send" class="primary"><i data-icon="send" data-size="18"></i>ถาม</button></div>
+        </form>
+      </section>
+    </main>
+
+    <aside class="right-sidebar" id="right-sidebar" hidden aria-label="ชุมชน">
+      <section class="card rail-card feed-rail" aria-labelledby="recent-chats-heading">
+        <h3 id="recent-chats-heading"><i data-icon="message" data-size="18"></i>แชทล่าสุด</h3>
+        <div id="rail-chats"><p class="empty">กำลังโหลดรายการแชท…</p></div>
+        <a class="side-link" href="unimessage.html">ดูแชททั้งหมด <span aria-hidden="true">↗</span></a>
+      </section>
+      <section class="card rail-card feed-rail">
+        <h3><i data-icon="bell" data-size="18"></i>การแจ้งเตือน</h3>
+        <div id="rail-notifications"><p class="empty">กำลังโหลดการแจ้งเตือน…</p></div>
+        <button class="side-link" data-page="notifications" type="button">ดูการแจ้งเตือนทั้งหมด</button>
+      </section>
+      <div class="card rail-card"><h3><i data-icon="userplus" data-size="18"></i>คำขอเป็นเพื่อน</h3><div id="rail-requests"><p class="empty">ไม่มีคำขอใหม่</p></div></div>
+      <div class="card rail-card rail-friends-card"><h3><i data-icon="users" data-size="18"></i>เพื่อนของคุณ</h3><div id="rail-friends"><p class="empty">ยังไม่มีเพื่อน</p></div></div>
+      <div class="card rail-card"><h3>ทางลัด</h3>
+        <button class="side-link" data-page="feed" data-focus="post" type="button"><i data-icon="edit" data-size="18"></i><span>สร้างโพสต์</span></button>
+        <button class="side-link" data-page="people" type="button"><i data-icon="search" data-size="18"></i><span>ค้นหาเพื่อน</span></button>
+        <a class="side-link" href="unimessage.html"><i data-icon="message" data-size="18"></i><span>เปิด UniMessage</span></a></div>
+      <p class="rail-about">UniLink เป็นพื้นที่ให้นักศึกษาแบ่งปันเรื่องราวและเชื่อมต่อกันภายในมหาวิทยาลัย</p>
+    </aside>
+  </div>
+
+  <section class="feed-chat" id="feed-chat" role="dialog" aria-modal="false" aria-labelledby="quick-chat-title" hidden>
+    <header class="thread-head">
+      <span class="avatar" id="quick-chat-avatar" aria-hidden="true"></span>
+      <div class="quick-chat-label"><small>UniMessage</small><h2 id="quick-chat-title"></h2></div>
+      <button class="icon-btn" id="quick-chat-close" type="button" aria-label="ปิดหน้าต่างแชท"><i data-icon="x"></i></button>
+    </header>
+    <div id="quick-chat-body" class="thread-body" role="log"></div>
+    <form id="quick-chat-form" class="thread-form">
+      <label class="sr-only" for="quick-chat-input">ข้อความ</label>
+      <textarea id="quick-chat-input" rows="1" placeholder="พิมพ์ข้อความ" required></textarea>
+      <button class="primary" type="submit"><i data-icon="send" data-size="18"></i>ส่ง</button>
+    </form>
+    <footer><a href="unimessage.html">เปิด UniMessage <span aria-hidden="true">↗</span></a></footer>
+  </section>
+
+  <!-- เมนูมือถือ -->
+  <div class="sheet" id="mobile-sheet" hidden>
+    <button class="side-link" data-page="myprofile" type="button"><i data-icon="user"></i><span>โปรไฟล์ของฉัน</span></button>
+    <button class="side-link" data-page="dashboard" type="button"><i data-icon="chart"></i><span>Analytics</span></button>
+    <button class="side-link" data-page="settings" type="button"><i data-icon="settings"></i><span>ตั้งค่า</span></button>
+    <div data-staff hidden>
+      <a class="side-link" href="staff.html"><i data-icon="shield"></i><span>Staff Dashboard</span></a>
+      <button class="side-link" data-page="chat" type="button"><i data-icon="sparkles"></i><span>AI Assistant</span></button>
+    </div>
+    <button class="side-link" type="button" data-theme-toggle><i data-icon="moon"></i><span>สลับธีม</span></button>
+    <button class="side-link js-logout" type="button"><i data-icon="logout"></i><span>ออกจากระบบ</span></button>
+  </div>
+  <nav class="bottom-nav" id="bottom-nav" aria-label="เมนูมือถือ" hidden>
+    <button data-page="feed" type="button"><i data-icon="home"></i>หน้าหลัก</button>
+    <button data-page="people" type="button"><i data-icon="users"></i>เพื่อน</button>
+    <a href="unimessage.html"><i data-icon="message"></i>ข้อความ<i class="dot js-chat-dot" hidden></i><span class="sr-only js-chat-dot" hidden>มีข้อความใหม่</span></a>
+    <button data-page="notifications" type="button"><i data-icon="bell"></i>แจ้งเตือน<i class="dot js-notif-dot" hidden></i></button>
+    <button type="button" id="btn-more" aria-expanded="false" aria-controls="mobile-sheet"><i data-icon="menu"></i>เมนู</button>
+  </nav>
+
+  <script src="config.js"></script>
+  <script src="ui.js"></script>
+  <script src="message-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

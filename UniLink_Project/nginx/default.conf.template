@@ -1,0 +1,15 @@
+server {
+  listen ${PORT};
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+  # ให้ผู้ใช้ได้ไฟล์ล่าสุดเสมอ (เว็บเล็ก ไม่ต้องแคชนาน)
+  location ~* \.(html|js|css)$ { add_header Cache-Control "no-cache"; }
+  location /assets/ { add_header Cache-Control "public, max-age=3600"; }
+
+  location / { try_files $uri $uri/ =404; }
+}

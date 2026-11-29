@@ -1,0 +1,235 @@
+// ER-Diagram รวม UniLink + UniMessager  (สร้างจาก schema.sql)
+// วางใน https://dbdiagram.io/d  (Crow's Foot)
+
+Project UniLink_UniMessager {
+  database_type: 'PostgreSQL'
+}
+
+Table users [headercolor: #fde68a] {
+  user_id int [pk]
+  auth_id uuid [unique]
+  username varchar(50) [not null, unique]
+  email varchar(255) [not null, unique]
+  first_name varchar(50) [not null]
+  last_name varchar(50) [not null]
+  profile_picture varchar(500)
+  bio text
+  date_of_birth date
+  status varchar(20) [not null]
+  last_seen timestamp
+  role varchar(20) [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table friendship [headercolor: #fde68a] {
+  friendship_id int [pk]
+  user_id int [not null]
+  friend_id int [not null]
+  status varchar(20) [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table notification [headercolor: #fde68a] {
+  notification_id int [pk]
+  user_id int [not null]
+  type varchar(30) [not null]
+  message varchar(255) [not null]
+  is_read boolean [not null]
+  created_at timestamp [not null]
+}
+
+Table issue [headercolor: #fde68a] {
+  issue_id int [pk]
+  reported_by int [not null]
+  title varchar(200) [not null]
+  description text
+  issue_type varchar(30) [not null]
+  priority varchar(20) [not null]
+  status varchar(20) [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table audit_log [headercolor: #fde68a] {
+  log_id int [pk]
+  user_id int
+  action varchar(50) [not null]
+  target_type varchar(30)
+  target_id int
+  ip_address varchar(45)
+  created_at timestamp [not null]
+}
+
+Table post [headercolor: #bfdbfe] {
+  post_id int [pk]
+  user_id int [not null]
+  content text [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table comment [headercolor: #bfdbfe] {
+  comment_id int [pk]
+  post_id int [not null]
+  user_id int [not null]
+  content text [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table post_like [headercolor: #bfdbfe] {
+  like_id int [pk]
+  user_id int [not null]
+  post_id int [not null]
+  created_at timestamp [not null]
+}
+
+Table photo [headercolor: #bfdbfe] {
+  photo_id int [pk]
+  user_id int [not null]
+  post_id int
+  photo_url varchar(500) [not null]
+  caption varchar(255)
+  created_at timestamp [not null]
+}
+
+Table poke [headercolor: #bfdbfe] {
+  poke_id int [pk]
+  sender_id int [not null]
+  receiver_id int [not null]
+  created_at timestamp [not null]
+}
+
+Table conversation [headercolor: #bbf7d0] {
+  conversation_id int [pk]
+  conversation_type varchar(20) [not null]
+  conversation_name varchar(100)
+  group_image varchar(500)
+  created_by int [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table conversation_member [headercolor: #bbf7d0] {
+  conversation_id int [pk]
+  user_id int [pk]
+  role varchar(20) [not null]
+  joined_at timestamp [not null]
+  indexes {
+    (conversation_id, user_id) [pk]
+  }
+}
+
+Table message [headercolor: #bbf7d0] {
+  message_id int [pk]
+  conversation_id int [not null]
+  sender_id int [not null]
+  content text
+  message_type varchar(20) [not null]
+  reply_to_message_id int
+  sent_at timestamp [not null]
+  edited_at timestamp
+  deleted_at timestamp
+}
+
+Table attachment [headercolor: #bbf7d0] {
+  attachment_id int [pk]
+  message_id int [not null]
+  file_name varchar(255) [not null]
+  file_type varchar(50)
+  file_url varchar(500) [not null]
+  file_size int
+  created_at timestamp [not null]
+}
+
+Table message_read [headercolor: #bbf7d0] {
+  message_id int [pk]
+  user_id int [pk]
+  read_at timestamp [not null]
+  indexes {
+    (message_id, user_id) [pk]
+  }
+}
+
+Table chat_logs [headercolor: #e5e7eb] {
+  log_id int [pk]
+  user_id int
+  question text [not null]
+  generated_sql text
+  result_summary text
+  created_at timestamp [not null]
+}
+
+Table report [headercolor: #fde68a] {
+  report_id int [pk]
+  reported_by int [not null]
+  post_id int
+  comment_id int
+  message_id int
+  reason varchar(255) [not null]
+  status varchar(20) [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+// ความสัมพันธ์ (FK) : parent 1 --- many child ; <  = one-to-many
+// users.auth_id -> auth.users.id (Supabase Auth, อยู่นอกแผนภาพ)
+Ref: friendship.user_id > users.user_id
+Ref: friendship.friend_id > users.user_id
+Ref: notification.user_id > users.user_id
+Ref: issue.reported_by > users.user_id
+Ref: audit_log.user_id > users.user_id  // optional (nullable)
+Ref: post.user_id > users.user_id
+Ref: comment.post_id > post.post_id
+Ref: comment.user_id > users.user_id
+Ref: post_like.user_id > users.user_id
+Ref: post_like.post_id > post.post_id
+Ref: photo.user_id > users.user_id
+Ref: photo.post_id > post.post_id  // optional (nullable)
+Ref: poke.sender_id > users.user_id
+Ref: poke.receiver_id > users.user_id
+Ref: conversation.created_by > users.user_id
+Ref: conversation_member.conversation_id > conversation.conversation_id
+Ref: conversation_member.user_id > users.user_id
+Ref: message.conversation_id > conversation.conversation_id
+Ref: message.sender_id > users.user_id
+Ref: message.reply_to_message_id > message.message_id  // optional (nullable)
+Ref: attachment.message_id > message.message_id
+Ref: message_read.message_id > message.message_id
+Ref: message_read.user_id > users.user_id
+Ref: chat_logs.user_id > users.user_id  // optional (nullable)
+Ref: report.reported_by > users.user_id
+Ref: report.post_id > post.post_id  // optional (nullable)
+Ref: report.comment_id > comment.comment_id  // optional (nullable)
+Ref: report.message_id > message.message_id  // optional (nullable)
+
+TableGroup Central_Shared {
+  users
+  friendship
+  notification
+  issue
+  audit_log
+  report
+}
+
+TableGroup UniLink_Yours {
+  post
+  comment
+  post_like
+  photo
+  poke
+}
+
+TableGroup UniMessager_Friend {
+  conversation
+  conversation_member
+  message
+  attachment
+  message_read
+}
+
+TableGroup ChatLLM_Bonus {
+  chat_logs
+}
