@@ -1,4 +1,5 @@
 window.MessageData = (() => {
+  const syncedPreferences = new Map();
   function stored(key) {
     try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
   }
@@ -18,12 +19,15 @@ window.MessageData = (() => {
   }
 
   function prefs(userId, id) {
-    return stored("unimsg_preferences_" + userId)[id] || {};
+    return syncedPreferences.get(userId)?.get(id) || stored("unimsg_preferences_" + userId)[id] || {};
   }
 
-  function savePrefs(userId, id, values) {
-    const key = "unimsg_preferences_" + userId;
-    localStorage.setItem(key, JSON.stringify({ ...stored(key), [id]: values }));
+  async function savePrefs(api, userId, id, values) {
+    await api("rpc/save_conversation_preferences", "POST", {
+      room_key: id, chat_nickname: values.nickname, chat_pinned: values.pin, chat_muted: values.mute
+    }, true, "return=minimal");
+    if (!syncedPreferences.has(userId)) syncedPreferences.set(userId, new Map());
+    syncedPreferences.get(userId).set(id, values);
   }
 
   function title(chat, groups, users, userId) {
@@ -46,12 +50,15 @@ window.MessageData = (() => {
   }
 
   async function overview(api, userId) {
-    const [chats, messages, rows, people] = await Promise.all([
-      api("conversation?select=conversation_id,conversation_type,conversation_name,created_by,created_at&order=created_at.desc&limit=100"),
+    const [memberships, messages, rows, people] = await Promise.all([
+      api("conversation_member?select=conversation_id,nickname,pinned,muted,conversation(conversation_id,conversation_type,conversation_name,created_by,created_at)&user_id=eq." + userId),
       api("message?select=message_id,conversation_id,sender_id,content,message_type,sent_at,deleted_at&order=sent_at.desc,message_id.desc&limit=400"),
       api("message_read?select=message_id&user_id=eq." + userId + "&order=read_at.desc&limit=2000"),
       api("users?select=user_id,username,first_name,last_name")
     ]);
+    syncedPreferences.set(userId, new Map(memberships.filter((row) => row.nickname !== null)
+      .map((row) => [row.conversation_id, { nickname: row.nickname, pin: row.pinned, mute: row.muted }])));
+    const chats = memberships.map((row) => row.conversation).filter(Boolean);
     const groups = new Map();
     for (const message of messages) {
       const id = message.conversation_id;

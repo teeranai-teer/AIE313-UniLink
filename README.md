@@ -15,6 +15,7 @@ backend/
     03_views.sql                15 views + policy ของ moderator
     04_chat_reader.sql          role chat_reader + ฟังก์ชัน chat_run_query (Chat LLM)
     05_replies_and_moderation.sql  ตอบกลับคอมเมนต์และเครื่องมือจัดการของผู้ดูแล
+    06_student_privacy_and_chat.sql  บัญชีนักศึกษา โปรไฟล์ส่วนตัว สิทธิ์ลบโพสต์ และการตั้งค่าแชท
     analysis_queries.sql        SQL วิเคราะห์ Q1-Q16 (รันทีละคำสั่ง)
   supabase/functions/chat/      Edge Function ของ Chat (Text-to-SQL ผ่าน Groq)
   tests/                        ชุดทดสอบตัวตรวจ SQL 18 กรณี (ดู README.txt ในโฟลเดอร์)
@@ -23,10 +24,12 @@ docs/                           เอกสาร Normalization, Relational Sch
 ```
 
 ## ลำดับรัน SQL (โปรเจกต์ Supabase ใหม่)
-`01_schema.sql` → `02_seed.sql` → `03_views.sql` → `04_chat_reader.sql` → `05_replies_and_moderation.sql`
+`01_schema.sql` → `02_seed.sql` → `03_views.sql` → `04_chat_reader.sql` → `05_replies_and_moderation.sql` → `06_student_privacy_and_chat.sql`
 (ใน Supabase > SQL Editor) ถ้าโปรเจกต์มีข้อมูลอยู่แล้ว **ห้ามรัน 01 และ 02 ซ้ำ**
 
 สำหรับโปรเจกต์ที่รัน 01–04 แล้ว ให้รัน `05_replies_and_moderation.sql` หนึ่งครั้งก่อนอัปเดตหน้าเว็บ สคริปต์เพิ่มฟิลด์คำตอบและสิทธิ์ผู้ดูแลโดยเก็บข้อมูลเดิม
+
+สำหรับโปรเจกต์ที่รัน 05 แล้ว ให้รัน `06_student_privacy_and_chat.sql` หนึ่งครั้งก่อนอัปเดตหน้าเว็บ การสมัครใหม่รับเฉพาะ `@bumail.net` และควรเปิด Confirm email ใน Supabase Auth เพื่อพิสูจน์ว่าผู้สมัครเข้าถึงอีเมลได้ก่อนให้ Admin ตรวจ บัญชีเดิมใช้ได้และจะเริ่มต้นด้วยสถานะรอตรวจ การตั้งค่าแชทเดิมในเบราว์เซอร์จะซิงก์เมื่อกดบันทึกครั้งแรก
 
 ## ความลับ (ห้ามใส่ใน Repo)
 - Edge Function อ่าน Groq API Key จาก Secret ชื่อ **`UniLink_chat_key`** (Supabase > Edge Functions > Secrets)

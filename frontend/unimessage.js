@@ -91,7 +91,11 @@ async function loadAll() {
   myReads = overview.reads;
   msgsByConv = overview.groups;
   lastMsgs = new Map([...msgsByConv].map(([id, rows]) => [id, rows[0]]));
-  if (current !== null && !convs.some((chat) => chat.conversation_id === current)) resetThread();
+  if (current !== null) {
+    const openChat = convs.find((chat) => chat.conversation_id === current);
+    if (openChat) renderThreadTitle(openChat);
+    else resetThread();
+  }
   renderList();
 }
 function unreadIn(c) { return messages.unread(msgsByConv.get(c.conversation_id), myReads, me.user_id); }
@@ -156,7 +160,7 @@ async function loadThread(scroll) {
   const id = current;
   const request = ++threadRequest;
   const isCurrent = () => id === current && request === threadRequest && activePage === "messages";
-  const rows = await api("message?select=message_id,sender_id,content,message_type,sent_at,deleted_at&conversation_id=eq." + id + "&order=sent_at.desc,message_id.desc&limit=100");
+  const rows = await api("message?select=message_id,sender_id,content,message_type,sent_at,edited_at,deleted_at&conversation_id=eq." + id + "&order=sent_at.desc,message_id.desc&limit=100");
   if (!isCurrent()) return;
   rows.reverse();
   const mineIds = rows.filter((m) => m.sender_id === me.user_id).map((m) => m.message_id);
@@ -165,6 +169,7 @@ async function loadThread(scroll) {
   const snapshot = JSON.stringify([rows, reads]);
   const readSet = new Set(reads.map((r) => r.message_id));
   const c = convs.find((x) => x.conversation_id === id);
+  if (!c) return;
   const body = $("thread-body");
   const atBottom = scroll || body.scrollHeight - body.scrollTop - body.clientHeight < 80;
   if (snapshot !== threadSnapshot) {
@@ -179,7 +184,8 @@ async function loadThread(scroll) {
       if (!mine && c.conversation_type === "group" && prevSender !== m.sender_id) body.append(h("div", { class: "msender" }, nameOf(users.get(m.sender_id))));
       prevSender = m.sender_id;
       body.append(h("div", { class: "mbubble" + (mine ? " mine" : "") + (m.deleted_at ? " deleted" : "") , title: fmtTime(m.sent_at) }, previewOf(m)));
-      body.append(h("div", { class: "mmeta" + (mine ? " mine" : "") }, fmtTime(m.sent_at) + (mine && !m.deleted_at ? (readSet.has(m.message_id) ? " · อ่านแล้ว" : " · ส่งแล้ว") : ""),
+      body.append(h("div", { class: "mmeta" + (mine ? " mine" : "") }, fmtTime(m.sent_at) + (m.edited_at && !m.deleted_at ? " · แก้ไขแล้ว" : "") + (mine && !m.deleted_at ? (readSet.has(m.message_id) ? " · อ่านแล้ว" : " · ส่งแล้ว") : ""),
+        mine && !m.deleted_at && m.message_type === "text" ? h("button", { class: "small ghost", type: "button", onclick: () => editMessage(m) }, "แก้ไข") : null,
         mine && !m.deleted_at ? h("button", { class: "small ghost", style: "border:0;padding:0 4px", type: "button", onclick: () => deleteMsg(m.message_id), "aria-label": "ลบข้อความ" }, window.UI.icon("trash", 14), "ลบ") : null));
     }
     if (atBottom) body.scrollTop = body.scrollHeight;
@@ -213,6 +219,35 @@ async function deleteMsg(id) {
   if (!confirm("ลบข้อความนี้?")) return;
   try { await api("message?message_id=eq." + id + "&sender_id=eq." + me.user_id, "PATCH", { deleted_at: new Date().toISOString() }); await loadThread(false); await loadAll(); }
   catch (e) { toast(e.message, true); }
+}
+
+function editMessage(message) {
+  const input = h("textarea", { rows: 4, required: "", autofocus: "" }, message.content);
+  const submit = h("button", { class: "primary", type: "submit" }, "บันทึก");
+  const cancel = h("button", { type: "button", onclick: () => dialog.close() }, "ยกเลิก");
+  const status = h("p", { role: "status", class: "muted" });
+  const form = h("form", { onsubmit: async (event) => {
+    event.preventDefault();
+    const content = input.value.trim();
+    if (!content) { status.textContent = "กรุณากรอกข้อความ"; return; }
+    if (content === message.content) { dialog.close(); return; }
+    submit.disabled = cancel.disabled = input.disabled = true;
+    try {
+      await api("rpc/edit_chat_message", "POST", { message_key: message.message_id, new_content: content }, true, "return=minimal");
+      dialog.close();
+      toast("แก้ไขข้อความแล้ว");
+      await Promise.all([loadThread(false), loadAll()]);
+    } catch (error) {
+      if (dialog.open) status.textContent = error.message;
+      else toast(error.message, true);
+    } finally { submit.disabled = cancel.disabled = input.disabled = false; }
+  } }, h("label", {}, "ข้อความ", input), status, h("div", { class: "confirm-actions" }, cancel, submit));
+  const dialog = h("dialog", { class: "confirm-dialog", "aria-labelledby": "edit-message-title" },
+    h("h2", { id: "edit-message-title" }, "แก้ไขข้อความ"), form);
+  dialog.addEventListener("cancel", (event) => { if (submit.disabled) event.preventDefault(); });
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 /* ---------- แชทใหม่ ---------- */
@@ -348,6 +383,48 @@ function openSettings() {
   $("btn-thread-settings").setAttribute("aria-expanded", "true");
   $("close-thread-settings").focus();
   loadPhotos();
+  loadGroupTools();
+}
+
+async function loadGroupTools() {
+  const id = current;
+  const chat = convs.find((item) => item.conversation_id === id);
+  const section = $("thread-group-tools"), list = $("thread-group-members");
+  section.hidden = chat?.conversation_type !== "group";
+  if (section.hidden) return;
+  $("rename-group-form").hidden = chat.created_by !== me.user_id;
+  $("rename-group-input").value = chat.conversation_name || "";
+  list.replaceChildren(h("li", {}, "กำลังโหลดสมาชิก…"));
+  try {
+    const members = await api("rpc/group_members", "POST", { room_key: id });
+    if (id !== current || $("thread-settings").hidden) return;
+    list.replaceChildren(...members.map((member) => h("li", {}, nameOf(member), member.is_leader ? " (หัวหน้ากลุ่ม)" : "")));
+  } catch (error) {
+    if (id === current) list.replaceChildren(h("li", {}, error.message));
+  }
+}
+
+async function changeGroup(event, leave = false) {
+  event.preventDefault();
+  const id = current;
+  const chat = convs.find((item) => item.conversation_id === id);
+  if (chat?.conversation_type !== "group") return;
+  const button = leave ? event.currentTarget : event.submitter || event.currentTarget.querySelector("button");
+  if (button.disabled) return;
+  const newName = $("rename-group-input").value.trim();
+  if (!leave && !newName) { toast("กรุณากรอกชื่อกลุ่ม", true); return; }
+  if (leave && !confirm("ออกจากกลุ่มนี้หรือไม่?")) return;
+  button.disabled = true;
+  try {
+    await api(leave ? "rpc/leave_group" : "rpc/rename_group", "POST",
+      leave ? { room_key: id } : { room_key: id, new_name: newName }, true, "return=minimal");
+    if (leave && current === id) resetThread();
+    toast(leave ? "ออกจากกลุ่มแล้ว" : "เปลี่ยนชื่อกลุ่มแล้ว");
+    await loadAll();
+    const updated = convs.find((item) => item.conversation_id === current);
+    if (!leave && updated && current === id) renderThreadTitle(updated);
+  } catch (error) { toast(error.message, true); }
+  finally { button.disabled = false; }
 }
 
 async function loadPhotos() {
@@ -386,19 +463,25 @@ async function loadPhotos() {
   }
 }
 
-function saveThreadSettings(ev) {
+async function saveThreadSettings(ev) {
   ev.preventDefault();
   const chat = convs.find((c) => c.conversation_id === current);
   if (!chat) return;
+  const button = ev.submitter || ev.currentTarget.querySelector("button");
+  if (button.disabled) return;
+  button.disabled = true;
   try {
-    messages.savePrefs(me.user_id, current, {
+    await messages.savePrefs(api, me.user_id, chat.conversation_id, {
       nickname: $("thread-nickname").value.trim(), pin: $("thread-pin").checked, mute: $("thread-mute").checked
     });
-    renderThreadTitle(chat);
+    if (current === chat.conversation_id) {
+      renderThreadTitle(chat);
+      closeSettings();
+    }
     renderList();
-    closeSettings();
     toast("บันทึกการตั้งค่าแชทแล้ว");
-  } catch { toast("เบราว์เซอร์บันทึกการตั้งค่าไม่ได้", true); }
+  } catch (error) { toast(error.message, true); }
+  finally { button.disabled = false; }
 }
 
 /* ---------- เริ่มทำงาน ---------- */
@@ -425,6 +508,8 @@ async function start() {
     $("close-thread-settings").addEventListener("click", () => closeSettings());
     $("thread-settings").addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeSettings(); });
     $("thread-options").addEventListener("submit", saveThreadSettings);
+    $("rename-group-form").addEventListener("submit", changeGroup);
+    $("leave-group-button").addEventListener("click", (event) => changeGroup(event, true));
     $("shared-photos-more").addEventListener("click", loadPhotos);
     $("msg-people-search").addEventListener("input", renderFriends);
     document.querySelectorAll("[data-msg-page]").forEach((button) => button.addEventListener("click", () => {

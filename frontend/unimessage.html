@@ -65,9 +65,19 @@
             <input id="thread-nickname" maxlength="32">
             <label class="check-field"><input id="thread-pin" type="checkbox">ปักหมุดแชท</label>
             <label class="check-field"><input id="thread-mute" type="checkbox">ปิดเสียงการแจ้งเตือนของแชทนี้</label>
-            <p class="muted">การตั้งค่าส่วนนี้บันทึกในเบราว์เซอร์ที่ใช้งาน</p>
+            <p class="muted">ซิงก์การตั้งค่ากับบัญชีของคุณ</p>
             <button class="primary" type="submit">บันทึก</button>
           </form>
+          <section id="thread-group-tools" hidden aria-labelledby="thread-group-title">
+            <h3 id="thread-group-title">จัดการกลุ่ม</h3>
+            <form id="rename-group-form" hidden>
+              <label>ชื่อกลุ่ม<input id="rename-group-input" maxlength="100" required></label>
+              <button type="submit">เปลี่ยนชื่อกลุ่ม</button>
+            </form>
+            <h4>สมาชิกในกลุ่ม</h4>
+            <ul id="thread-group-members" aria-live="polite"></ul>
+            <button type="button" class="danger" id="leave-group-button">ออกจากกลุ่ม</button>
+          </section>
         </div>
       </aside>
     </section>

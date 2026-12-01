@@ -190,7 +190,7 @@
             <svg viewBox="0 0 700 150" preserveAspectRatio="xMidYMid slice"><path d="M0 110C120 70 230 120 350 90 470 60 580 100 700 70V150H0Z" fill="#70344D"/><path d="M0 130C140 100 260 140 380 118 500 96 600 128 700 108V150H0Z" fill="#89455E"/><g fill="none" stroke="#9EC3E3" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M560 20c30 6 52 28 56 62-34-4-56-26-56-62Z"/><path d="M560 20c14 22 30 44 56 62"/><path d="M90 28c24 4 40 20 44 46-26-3-42-20-44-46Z"/></g></svg>
           </div>
           <div class="profile-id"><span class="avatar xl" id="myprofile-avatar">U</span>
-            <div><h2 id="myprofile-name"></h2><p class="muted" id="myprofile-handle"></p></div>
+            <div><h2 id="myprofile-name"></h2><p class="muted" id="myprofile-handle"></p><span class="badge" id="myprofile-verification"></span></div>
             <button class="primary small" type="button" data-page="settings"><i data-icon="edit" data-size="16"></i>แก้ไขโปรไฟล์</button></div>
           <p id="myprofile-bio"></p>
           <div id="myprofile-stats" class="stat-row"></div>
@@ -222,6 +222,13 @@
           <label>ชื่อ<input id="settings-first" maxlength="50" required></label>
           <label>นามสกุล<input id="settings-last" maxlength="50" required></label>
           <label>แนะนำตัว<textarea id="settings-bio" maxlength="1000" rows="4"></textarea></label>
+          <label>ความเป็นส่วนตัวของโปรไฟล์
+            <select id="settings-profile-privacy" aria-describedby="profile-privacy-help">
+              <option value="public">Public · สมาชิกดูโพสต์ได้</option>
+              <option value="private">Private · เฉพาะเพื่อนดูโพสต์ได้</option>
+            </select>
+          </label>
+          <p id="profile-privacy-help" class="muted">ชื่อ ชื่อผู้ใช้และรูปโปรไฟล์ยังค้นหาได้ ผู้ดูแลยังตรวจโพสต์ได้ตามหน้าที่</p>
           <button class="primary" type="submit" id="settings-submit">บันทึกการเปลี่ยนแปลง</button>
         </form>
         <div class="card"><h3>ธีม</h3>

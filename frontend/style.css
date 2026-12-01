@@ -78,6 +78,15 @@ button.ghost{background:transparent;border-color:transparent}
 button.ghost:hover{background:var(--surface-2)}
 button.small{min-height:34px;padding:var(--s1) var(--s3);font-size:var(--fs-sm)}
 button.danger{color:var(--danger)}
+.confirm-dialog{
+  width:min(420px,calc(100% - 2rem));padding:var(--s6);color:var(--text);
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-md);
+}
+.confirm-dialog::backdrop{background:rgba(15,18,29,.58)}
+.confirm-dialog h2{margin:0;font-size:var(--fs-lg)}
+.confirm-dialog p{margin:var(--s2) 0 var(--s5);color:var(--muted);overflow-wrap:anywhere}
+.confirm-actions{display:flex;justify-content:flex-end;gap:var(--s2);flex-wrap:wrap}
+.confirm-actions .danger{font-weight:600;border-color:var(--danger)}
 button.loading{position:relative;pointer-events:none}
 button.loading::after{content:"";width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
 .icon-btn{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border-color:transparent;background:transparent}

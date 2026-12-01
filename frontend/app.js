@@ -220,7 +220,7 @@ function setPasswordVisibility(button, show) {
 }
 
 async function afterSignedIn() {
-  const rows = await api("users?select=user_id,username,first_name,last_name,bio,profile_picture,role&auth_id=eq." + session.uid);
+  const rows = await api("users?select=user_id,username,first_name,last_name,bio,profile_picture,role,profile_private,student_status&auth_id=eq." + session.uid);
   if (!rows || rows.length === 0) {
     // ดึงชื่อ-นามสกุลที่กรอกตอนสมัครจาก Supabase Auth มาเติมในโปรไฟล์ครั้งแรก
     try {
@@ -239,6 +239,7 @@ function validateAuth(registering) {
   const email = $("auth-email").value.trim(), password = $("auth-password").value;
   if (!email || !$("auth-email").checkValidity()) return ["กรอกอีเมลให้ถูกต้อง", "auth-email"];
   if (registering) {
+    if (!/^[^@\s]+@bumail\.net$/i.test(email)) return ["กรุณาใช้อีเมลมหาวิทยาลัย @bumail.net", "auth-email"];
     if (!$("auth-first").value.trim()) return ["กรุณากรอกชื่อ", "auth-first"];
     if (!$("auth-last").value.trim()) return ["กรุณากรอกนามสกุล", "auth-last"];
   }
@@ -857,7 +858,7 @@ async function loadQuickThread(state, scroll = false) {
   state.loading = request;
   const body = $("quick-chat-body");
   try {
-    const rows = await api("message?select=message_id,sender_id,content,message_type,sent_at,deleted_at&conversation_id=eq."
+    const rows = await api("message?select=message_id,sender_id,content,message_type,sent_at,edited_at,deleted_at&conversation_id=eq."
       + state.id + "&order=sent_at.desc,message_id.desc&limit=50");
     if (quickChat !== state || state.loading !== request || me?.user_id !== state.userId) return;
     const snapshot = JSON.stringify(rows);
@@ -869,7 +870,7 @@ async function loadQuickThread(state, scroll = false) {
         const sender = state.isGroup && !mine ? fullName(feedPeople.find((user) => user.user_id === row.sender_id)) : "";
         if (sender) nodes.push(h("div", { class: "msender" }, sender));
         nodes.push(h("div", { class: "mbubble" + (mine ? " mine" : "") }, messages.preview(row)),
-          h("div", { class: "mmeta" + (mine ? " mine" : "") }, fmt(row.sent_at)));
+          h("div", { class: "mmeta" + (mine ? " mine" : "") }, fmt(row.sent_at) + (row.edited_at && !row.deleted_at ? " · แก้ไขแล้ว" : "")));
       }
       body.replaceChildren(...(nodes.length ? nodes : [h("p", { class: "thread-empty" }, "ยังไม่มีข้อความ")]));
       if (bottom) body.scrollTop = body.scrollHeight;
@@ -929,12 +930,18 @@ function personCard(person, action = null) {
 }
 async function loadPeople(personId) {
   if (!$("people-list").children.length) $("people-list").replaceChildren(...skeletonCards(2));
-  const [people, links, selected] = await Promise.all([
+  const [people, links, selected, selectedLinks] = await Promise.all([
     api("users?select=user_id,username,first_name,last_name,profile_picture&order=username.asc&limit=100"),
     api("friendship?select=friendship_id,user_id,friend_id,status"),
-    personId ? api("users?select=user_id,username,first_name,last_name,profile_picture&user_id=eq." + personId) : []
+    personId ? api("users?select=user_id,username,first_name,last_name,profile_picture&user_id=eq." + personId) : [],
+    personId ? getFriendshipPair(personId) : []
   ]);
   for (const person of selected) if (!people.some((p) => p.user_id === person.user_id)) people.unshift(person);
+  for (const link of selectedLinks) {
+    const index = links.findIndex((row) => row.friendship_id === link.friendship_id);
+    if (index === -1) links.push(link);
+    else links[index] = link;
+  }
   allPeople = people.filter(p => p.user_id !== me.user_id);
   friendships = links;
   filterPeople();
@@ -961,7 +968,7 @@ async function loadPeople(personId) {
   for (const f of friends) {
     const id = f.user_id === me.user_id ? f.friend_id : f.user_id;
     const p = people.find(p => p.user_id === id);
-    if (p) friendList.append(personCard(p, h("span", { class: "badge ok" }, ico("check", 14), "เป็นเพื่อนแล้ว")));
+    if (p) friendList.append(personCard(p, unfriendButton(p)));
   }
 }
 function filterPeople() {
@@ -970,22 +977,43 @@ function filterPeople() {
   const matches = allPeople.filter(p => (p.username + " " + p.first_name + " " + p.last_name).toLocaleLowerCase().includes(q)).slice(0, 30);
   if (!matches.length) list.append(h("p", { class: "empty" }, "ไม่พบผู้ใช้"));
   for (const p of matches) {
-    const f = friendships.find(f => (f.user_id === me.user_id && f.friend_id === p.user_id) || (f.friend_id === me.user_id && f.user_id === p.user_id));
+    const links = friendships.filter(f => (f.user_id === me.user_id && f.friend_id === p.user_id) || (f.friend_id === me.user_id && f.user_id === p.user_id));
+    const f = links.find(f => f.status === "accepted") || links[0];
     let action;
-    if (!f) action = h("button", { class: "primary small", type: "button", onclick: () => sendFriendRequest(p.user_id) }, ico("userplus", 16), "เพิ่มเพื่อน");
+    if (!f) action = h("button", { class: "primary small", type: "button",
+      onclick: (event) => sendFriendRequest(p.user_id, event.currentTarget) }, ico("userplus", 16), "เพิ่มเพื่อน");
     // ตาราง friendship มี UNIQUE(user_id, friend_id) จึงส่งคำขอซ้ำหลังถูกปฏิเสธไม่ได้ — แสดงสถานะแทนปุ่ม
     else if (f.status === "pending" && f.friend_id === me.user_id) action = h("div", { class: "person-actions" },
       h("button", { class: "primary small", type: "button", onclick: () => changeFriendship(f.friendship_id, "accepted") }, "ยอมรับ"),
       h("button", { class: "small", type: "button", onclick: () => changeFriendship(f.friendship_id, "rejected") }, "ปฏิเสธ"));
     else if (f.status === "pending") action = cancelRequestButton(f);
-    else action = h("span", { class: "badge" + (f.status === "accepted" ? " ok" : "") },
-      f.status === "accepted" ? "เป็นเพื่อนแล้ว" : f.status === "blocked" ? "ไม่พร้อมใช้งาน" : f.status === "rejected" ? "คำขอถูกปฏิเสธ" : "ส่งคำขอแล้ว");
+    else if (f.status === "accepted") action = unfriendButton(p);
+    else action = h("span", { class: "badge" },
+      f.status === "blocked" ? "ไม่พร้อมใช้งาน" : f.status === "rejected" ? "คำขอถูกปฏิเสธ" : "ส่งคำขอแล้ว");
     list.append(personCard(p, action));
   }
 }
-async function sendFriendRequest(friendId) {
-  try { await api("friendship", "POST", { user_id: me.user_id, friend_id: friendId, status: "pending" }); toast("ส่งคำขอแล้ว"); await loadPeople(); }
-  catch (e) { toast(e.message, true); }
+const sendingFriendRequests = new Set();
+async function sendFriendRequest(friendId, button) {
+  if (sendingFriendRequests.has(friendId)) return;
+  sendingFriendRequests.add(friendId);
+  setBusy(button, true);
+  try {
+    let existing = await getFriendshipPair(friendId);
+    if (!existing.length) {
+      try {
+        await api("friendship", "POST", { user_id: me.user_id, friend_id: friendId, status: "pending" });
+      } catch (error) {
+        if (error.code !== "23505") throw error;
+        existing = await getFriendshipPair(friendId);
+        if (!existing.length) throw error;
+      }
+    }
+    toast(existing.length ? "มีรายการเป็นเพื่อนหรือคำขอเดิมอยู่แล้ว อัปเดตสถานะล่าสุดให้แล้ว" : "ส่งคำขอแล้ว");
+    if (!$("page-people").hidden) await loadPeople(friendId);
+    loadRail();
+  } catch (error) { toast(error.message, true); }
+  finally { sendingFriendRequests.delete(friendId); setBusy(button, false); }
 }
 function cancelRequestButton(request) {
   return h("button", { class: "small", type: "button",
@@ -1005,6 +1033,62 @@ async function cancelFriendRequest(request, button) {
     if (!$("page-people").hidden) await loadPeople(request.friend_id);
   } catch (error) { toast(error.message, true); }
   finally { cancellingRequests.delete(id); setBusy(button, false); }
+}
+
+function friendshipPairFilter(friendId) {
+  const myId = me.user_id;
+  return "or=(and(user_id.eq." + myId + ",friend_id.eq." + friendId +
+    "),and(user_id.eq." + friendId + ",friend_id.eq." + myId + "))";
+}
+
+function getFriendshipPair(friendId) {
+  return api("friendship?select=friendship_id,user_id,friend_id,status&" + friendshipPairFilter(friendId));
+}
+
+const removingFriends = new Set();
+function unfriendButton(person) {
+  return h("button", { class: "small", type: "button",
+    "aria-haspopup": "dialog",
+    "aria-label": "เลิกเป็นเพื่อนกับ " + fullName(person),
+    onclick: (event) => unfriend(person, event.currentTarget) }, "เลิกเป็นเพื่อน");
+}
+
+function confirmUnfriend(person) {
+  const dialog = h("dialog", { class: "confirm-dialog", "aria-labelledby": "unfriend-title",
+    "aria-describedby": "unfriend-description" },
+    h("h2", { id: "unfriend-title" }, "เลิกเป็นเพื่อน?"),
+    h("p", { id: "unfriend-description" }, "คุณต้องการเลิกเป็นเพื่อนกับ " + fullName(person) + " หรือไม่"),
+    h("form", { method: "dialog", class: "confirm-actions" },
+      h("button", { type: "submit", value: "cancel", autofocus: "" }, "ยกเลิก"),
+      h("button", { type: "submit", value: "unfriend", class: "danger" }, "เลิกเป็นเพื่อน")));
+  document.body.append(dialog);
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => {
+      const confirmed = dialog.returnValue === "unfriend";
+      dialog.remove();
+      resolve(confirmed);
+    }, { once: true });
+    dialog.showModal();
+  });
+}
+
+async function unfriend(person, button) {
+  const id = person.user_id;
+  if (removingFriends.has(id)) return;
+  removingFriends.add(id);
+  try {
+    if (!await confirmUnfriend(person)) return;
+    setBusy(button, true);
+    const removed = await api("friendship?status=eq.accepted&" + friendshipPairFilter(id),
+      "DELETE", null, true, "return=representation");
+    toast(removed?.length ? "เลิกเป็นเพื่อนแล้ว" : "สถานะเพื่อนรายการนี้เปลี่ยนไปแล้ว");
+    loadRail();
+    try {
+      if (!$("page-people").hidden) await loadPeople(id);
+      if (!$("page-member").hidden && new URL(location.href).searchParams.get("id") === String(id)) await loadMemberProfile(String(id));
+    } catch (error) { toast("อัปเดตรายชื่อเพื่อนไม่สำเร็จ: " + error.message, true); }
+  } catch (error) { toast(error.message, true); }
+  finally { removingFriends.delete(id); setBusy(button, false); }
 }
 
 async function changeFriendship(id, status) {
@@ -1050,21 +1134,28 @@ async function loadMemberProfile(id) {
     return;
   }
   content.replaceChildren(...skeletonCards(2));
-  const [member] = await api("users?select=user_id,username,first_name,last_name,profile_picture&user_id=eq." + id);
+  const [member] = await api("users?select=user_id,username,first_name,last_name,profile_picture,profile_private,student_status&user_id=eq." + id);
   if (!member) {
     content.replaceChildren(stateBox("user", "ไม่พบโปรไฟล์นี้"));
     return;
   }
-  const posts = await api("v_post_detail?select=post_id,content,created_at&user_id=eq." + id + "&order=created_at.desc,post_id.desc&limit=50");
+  const [posts, accepted] = await Promise.all([
+    api("v_post_detail?select=post_id,content,created_at&user_id=eq." + id + "&order=created_at.desc,post_id.desc&limit=50"),
+    api("friendship?select=friendship_id&status=eq.accepted&limit=1&" + friendshipPairFilter(id))
+  ]);
   const counts = posts.length ? await api("v_post_like_count?select=post_id,total_likes&post_id=in.(" + posts.map((post) => post.post_id).join(",") + ")") : [];
   const name = fullName(member);
   const list = h("div", {});
-  renderProfilePosts(list, member, posts, counts, "โพสต์ของ " + name + " จะแสดงที่นี่");
+  if (member.profile_private && !accepted.length && !isStaff()) {
+    list.append(stateBox("lock", "โปรไฟล์ส่วนตัว", "เฉพาะเพื่อนของ " + name + " ที่ดูโพสต์ได้"));
+  } else renderProfilePosts(list, member, posts, counts, "โพสต์ของ " + name + " จะแสดงที่นี่");
   content.replaceChildren(
     h("div", { class: "card profile-card" },
       h("div", { class: "profile-banner member-banner", "aria-hidden": "true" }),
       h("div", { class: "profile-id" }, avatarEl(member, name, "xl"),
-        h("div", {}, h("h1", {}, name), h("p", { class: "muted" }, "@" + member.username)))),
+        h("div", {}, h("h1", {}, name), h("p", { class: "muted" }, "@" + member.username),
+          member.student_status === "verified" ? h("span", { class: "badge ok" }, "ยืนยันนักศึกษาแล้ว") : null),
+        accepted.length ? unfriendButton(member) : null)),
     h("h2", { class: "section-title" }, "โพสต์ล่าสุด"),
     list);
 }
@@ -1076,12 +1167,14 @@ async function loadMyProfile() {
   $("myprofile-name").textContent = fullName(me);
   $("myprofile-handle").textContent = "@" + me.username + (isStaff() ? " · " + me.role : "");
   $("myprofile-bio").textContent = me.bio || "ยังไม่มีคำแนะนำตัว";
-  const [posts, counts, links, photos] = await Promise.all([
+  const [posts, counts, links, photos, verification] = await Promise.all([
     api("v_post_detail?select=*&user_id=eq." + me.user_id + "&order=created_at.desc&limit=50"),
     api("v_post_like_count?select=post_id,total_likes"),
     api("friendship?select=friendship_id&status=eq.accepted"),
-    api("photo?select=photo_url,caption&user_id=eq." + me.user_id + "&order=created_at.desc&limit=30").catch(() => [])
+    api("photo?select=photo_url,caption&user_id=eq." + me.user_id + "&order=created_at.desc&limit=30").catch(() => []),
+    api("users?select=student_status&user_id=eq." + me.user_id)
   ]);
+  $("myprofile-verification").textContent = ({ verified: "ยืนยันนักศึกษาแล้ว", rejected: "คำขอยืนยันนักศึกษาถูกปฏิเสธ" })[verification[0]?.student_status] || "รอ Admin ตรวจยืนยันสถานะนักศึกษา";
   $("myprofile-stats").replaceChildren(h("span", {}, h("b", {}, posts.length), " โพสต์"), h("span", {}, h("b", {}, links.length), " เพื่อน"));
   $("myprofile-about").replaceChildren(
     h("dt", {}, "ชื่อผู้ใช้"), h("dd", {}, "@" + me.username),
@@ -1126,6 +1219,7 @@ function loadSettings() {
   $("settings-first").value = me.first_name || "";
   $("settings-last").value = me.last_name || "";
   $("settings-bio").value = me.bio || "";
+  $("settings-profile-privacy").value = me.profile_private ? "private" : "public";
   paintThemeChoice();
 }
 function paintThemeChoice() {
@@ -1135,10 +1229,11 @@ function paintThemeChoice() {
 async function saveSettings(ev) {
   ev.preventDefault();
   const first_name = $("settings-first").value.trim(), last_name = $("settings-last").value.trim(), bio = $("settings-bio").value.trim();
+  const profile_private = $("settings-profile-privacy").value === "private";
   if (!first_name || !last_name) return toast("กรอกชื่อและนามสกุล", true);
   setBusy($("settings-submit"), true);
-  try { await api("users?user_id=eq." + me.user_id, "PATCH", { first_name, last_name, bio, updated_at: new Date().toISOString() });
-    Object.assign(me, { first_name, last_name, bio }); toast("บันทึกโปรไฟล์แล้ว");
+  try { await api("users?user_id=eq." + me.user_id, "PATCH", { first_name, last_name, bio, profile_private, updated_at: new Date().toISOString() });
+    Object.assign(me, { first_name, last_name, bio, profile_private }); toast("บันทึกโปรไฟล์แล้ว");
     $("whoami").textContent = first_name; $("menu-name").textContent = fullName(me); }
   catch (e) { toast(e.message, true); }
   finally { setBusy($("settings-submit"), false); }

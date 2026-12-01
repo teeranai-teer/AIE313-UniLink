@@ -9,7 +9,7 @@ const ROLE_TH = { user: "ผู้ใช้", moderator: "Moderator", admin: "Ad
 const moderationPages = [["reports", "flag", "รายงาน"], ["posts", "edit", "โพสต์ที่ถูกรายงาน"], ["history", "clock", "ประวัติรายงาน"]];
 const PAGES = {
   moderator: [["overview", "chart", "ภาพรวม"], ...moderationPages],
-  admin: [["overview", "chart", "ภาพรวม"], ...moderationPages, ["users", "users", "ผู้ใช้"], ["system", "shield", "ระบบ"], ["audit", "list", "Audit log"]]
+  admin: [["overview", "chart", "ภาพรวม"], ...moderationPages, ["all-posts", "list", "จัดการโพสต์ทั้งหมด"], ["users", "users", "ผู้ใช้"], ["students", "check", "ยืนยันนักศึกษา"], ["system", "shield", "ระบบ"], ["audit", "list", "Audit log"]]
 };
 let session = null, me = null, page = "overview";
 
@@ -140,6 +140,13 @@ async function runStaffAction(button, endpoint, payload, success) {
   finally { for (const control of buttons) control.disabled = false; }
 }
 
+function deletePostButton(post) {
+  return h("button", { class: "small danger", type: "button", onclick: (event) => {
+    if (!confirm("ลบโพสต์ #" + post.post_id + " ถาวรหรือไม่? คอมเมนต์และรายงานของโพสต์จะถูกลบด้วย")) return;
+    runStaffAction(event.currentTarget, "staff_delete_post", { post_key: post.post_id }, "ลบโพสต์ถาวรแล้ว");
+  } }, "ลบถาวร");
+}
+
 function reportStatusButton(report, next, label, primary = false) {
   return h("button", { class: "small" + (primary ? " primary" : ""), type: "button",
     onclick: (event) => runStaffAction(event.currentTarget, "staff_set_report_status", {
@@ -186,14 +193,51 @@ async function viewReportedPosts(box) {
             return h("tr", {}, h("td", {}, "#" + post.post_id), h("td", {}, post.author?.username),
               h("td", { class: "reported-content" }, post.content), h("td", {}, cnt.get(post.post_id) || 0),
               h("td", {}, h("span", { class: "st" }, isHidden ? "ซ่อนแล้ว" : "แสดงในฟีด")),
-              h("td", {}, h("button", { class: "small", type: "button",
+              h("td", {}, h("div", { class: "act-row" }, h("button", { class: "small", type: "button",
                 onclick: (event) => runStaffAction(event.currentTarget, "staff_set_post_hidden", {
                   post_key: post.post_id, hide_post: !isHidden
-                }, isHidden ? "คืนโพสต์ให้แสดงแล้ว" : "ซ่อนโพสต์แล้ว") }, isHidden ? "คืนโพสต์" : "ซ่อนโพสต์")));
+                }, isHidden ? "คืนโพสต์ให้แสดงแล้ว" : "ซ่อนโพสต์แล้ว") }, isHidden ? "คืนโพสต์" : "ซ่อนโพสต์"),
+                deletePostButton(post))));
           }))))));
 }
 
 /* ---------- หน้า Admin ---------- */
+let adminPostId = "";
+async function viewAllPosts(box) {
+  const input = h("input", { type: "number", min: "1", max: "2147483647", step: "1", value: adminPostId });
+  box.append(h("h2", {}, "จัดการโพสต์ทั้งหมด"),
+    h("form", { class: "card", onsubmit: (event) => {
+      event.preventDefault();
+      adminPostId = input.value;
+      render();
+    } }, h("label", {}, "ค้นหาด้วยหมายเลขโพสต์", input),
+    h("button", { class: "small", type: "submit" }, "ค้นหา")));
+  const posts = await api(staffPostFields + (adminPostId ? "&post_id=eq." + adminPostId : "&order=post_id.desc&limit=50"));
+  if (!posts.length) box.append(h("p", { class: "empty" }, "ไม่พบโพสต์"));
+  for (const post of posts) {
+    box.append(h("article", { class: "card" },
+      h("strong", {}, "#" + post.post_id + " · " + (post.author?.username || "ผู้ใช้")),
+      h("p", { class: "reported-content" }, post.content),
+      deletePostButton(post)));
+  }
+}
+
+async function viewStudents(box) {
+  const pending = await api("rpc/pending_student_accounts");
+  box.append(h("h2", {}, "ตรวจยืนยันสถานะนักศึกษา"));
+  if (!pending.length) box.append(h("p", { class: "empty" }, "ไม่มีบัญชีรอตรวจ"));
+  for (const user of pending) {
+    box.append(h("article", { class: "card" },
+      h("strong", {}, user.first_name + " " + user.last_name),
+      h("p", { class: "muted" }, user.email + (user.email_confirmed ? " · ยืนยันอีเมลแล้ว" : " · รอยืนยันอีเมล")),
+      h("div", { class: "act-row" }, [["verified", "ยืนยัน"], ["rejected", "ปฏิเสธ"]].map(([decision, label]) =>
+        h("button", { class: decision === "verified" ? "small primary" : "small", type: "button",
+          disabled: decision === "verified" && !user.email_confirmed,
+          onclick: (event) => runStaffAction(event.currentTarget, "staff_set_student_status",
+            { student_key: user.user_id, decision }, "บันทึกผลตรวจแล้ว") }, label)))));
+  }
+}
+
 async function viewAdminOverview(box) {
   const [us, ps, reps] = await Promise.all([getUsers(), api("post?select=post_id,created_at&order=created_at.desc&limit=1000"), getReports()]);
   const roles = countBy(us, (u) => ROLE_TH[u.role] || u.role);
@@ -243,7 +287,7 @@ async function viewAudit(box) {
 const moderationViews = { reports: (box) => viewReports(box, true), posts: viewReportedPosts, history: (box) => viewReports(box, false) };
 const VIEWS = {
   moderator: { overview: viewModOverview, ...moderationViews },
-  admin: { overview: viewAdminOverview, ...moderationViews, users: viewUsers, system: viewSystem, audit: viewAudit }
+  admin: { overview: viewAdminOverview, ...moderationViews, "all-posts": viewAllPosts, users: viewUsers, students: viewStudents, system: viewSystem, audit: viewAudit }
 };
 let renderRequest = 0;
 async function render() {
