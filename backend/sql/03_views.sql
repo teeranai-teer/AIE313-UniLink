@@ -238,3 +238,14 @@ GRANT SELECT ON v_post_detail, v_comment_detail, v_user_post_count, v_post_like_
 REVOKE ALL ON v_chat_user_posts, v_chat_post_likes, v_chat_report_status,
               v_chat_report_reason, v_chat_message_types, v_chat_attachment_stats
     FROM PUBLIC, anon, authenticated;
+
+-- คืนสิทธิ์ให้ chat_reader ทุกครั้งที่รันไฟล์นี้ซ้ำ (DROP VIEW ด้านบนล้างสิทธิ์เดิมทิ้ง)
+-- ถ้ายังไม่มี role (ฐานข้อมูลใหม่ที่ยังไม่รัน 04_chat_reader.sql) ให้ข้าม เพราะ 04 จะ GRANT ให้เอง
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'chat_reader') THEN
+    GRANT SELECT ON v_chat_user_posts, v_chat_post_likes, v_chat_report_status,
+                    v_chat_report_reason, v_chat_message_types, v_chat_attachment_stats
+        TO chat_reader;
+  END IF;
+END $$;
