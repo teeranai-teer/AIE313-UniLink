@@ -51,6 +51,7 @@ const SYSTEM_SQL = `คุณคือผู้ช่วยแปลงคำถ
 6. v_chat_attachment_stats(file_type, total_files, avg_bytes, stddev_bytes) -- file_type: application/msword, application/pdf, image/jpeg, text/csv
 
 กฎ:
+- View ทุกตัวเป็นตารางที่สรุปมาแล้ว (1 แถว = 1 กลุ่ม) ห้ามใช้ COUNT(*) นับแถวของ View เพื่อหาจำนวนโพสต์/ข้อความ/ไฟล์/รายงาน ให้ใช้ SUM(total_posts), SUM(total_messages), SUM(total_files), SUM(total_reports), SUM(total_likes) แทน (COUNT(*) ใช้ได้เฉพาะเมื่อถามว่า "มีกี่ผู้ใช้/กี่โพสต์ที่ถูกใจ/กี่ชนิดไฟล์")
 - เขียน SELECT คำสั่งเดียว ห้ามมี ; ห้ามมี comment (-- หรือ /* */)
 - ใช้ได้: SELECT, FROM, INNER JOIN, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT, COUNT, SUM, AVG, MIN, MAX, ROUND, NULLIF, COALESCE, STDDEV_SAMP, STDDEV_POP, VAR_SAMP, VAR_POP
 - ถ้าต้องการจัดอันดับให้ ORDER BY ... DESC และ LIMIT
